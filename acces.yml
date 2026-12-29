@@ -26,12 +26,11 @@
         owner: root
         group: tp_audit
         mode: "0640"
-
-    - name: Deleguer a tp_ops une seule commande sudo
+    - name: Déployer et valider la règle sudo limitée pour tp_ops
       ansible.builtin.copy:
         dest: /etc/sudoers.d/tp_ops
         content: "%tp_ops ALL=(root) NOPASSWD: /usr/bin/id -u\n"
         owner: root
         group: root
         mode: "0440"
-        validate: '/usr/sbin/visudo -cf %s'
+        validate: "/usr/sbin/visudo -cf %s"
