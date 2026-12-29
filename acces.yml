@@ -1,0 +1,37 @@
+---
+- name: Access control (permissions et delegation sudo)
+  hosts: managed
+  become: true
+  tasks:
+    - name: Creer /srv/tp-ops (operateurs, setgid)
+      ansible.builtin.file:
+        path: /srv/tp-ops
+        state: directory
+        owner: root
+        group: tp_ops
+        mode: "2770"
+
+    - name: Creer /srv/tp-audit (auditeurs)
+      ansible.builtin.file:
+        path: /srv/tp-audit
+        state: directory
+        owner: root
+        group: tp_audit
+        mode: "0750"
+
+    - name: Creer le rapport (lecture seule pour les auditeurs)
+      ansible.builtin.copy:
+        dest: /srv/tp-audit/rapport.txt
+        content: "Rapport de controle interne\n"
+        owner: root
+        group: tp_audit
+        mode: "0640"
+
+    - name: Deleguer a tp_ops une seule commande sudo
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/tp_ops
+        content: "%tp_ops ALL=(root) NOPASSWD: /usr/bin/id -u\n"
+        owner: root
+        group: root
+        mode: "0440"
+        validate: '/usr/sbin/visudo -cf %s'
