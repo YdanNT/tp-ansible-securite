@@ -1,20 +1,17 @@
----
 - name: Identity management (groupes, comptes humains, compte de service)
   hosts: managed
   become: true
+  vars:
+    tp_groups:
+      - tp_ops
+      - tp_audit
+      - tp_app
   tasks:
     - name: Creer les groupes
       ansible.builtin.group:
         name: "{{ item }}"
         state: present
       loop: "{{ tp_groups }}"
-
-    - name: Revoquer les comptes retires (suppression du compte et du home)
-      ansible.builtin.user:
-        name: "{{ item }}"
-        state: absent
-        remove: true
-      loop: "{{ tp_revoked }}"
 
     - name: Creer les comptes humains (groupes imposes, mot de passe verrouille)
       ansible.builtin.user:
@@ -25,9 +22,7 @@
         append: false
         password_lock: true
         state: present
-      loop: "{{ tp_humans }}"
-      loop_control:
-        label: "{{ item.name }}"
+      loop: "{{ tp_users }}"
 
     - name: Creer le compte de service tp_svc
       ansible.builtin.user:

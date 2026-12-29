@@ -1,0 +1,10 @@
+tp_users:
+  - name: tp_alice
+    groups:
+      - tp_ops
+  - name: tp_bilal
+    groups:
+      - tp_audit
+  - name: tp_stagiaire
+    groups:
+      - tp_ops
